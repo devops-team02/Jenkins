@@ -16,28 +16,6 @@ pipeline {
             }
         }
 
-        stage('Packer & Ansible') {
-            steps {
-                withCredentials([usernamePassword(
-                    credentialsId: 'aws-credentials',
-                    usernameVariable: 'AWS_ACCESS_KEY_ID',
-                    passwordVariable: 'AWS_SECRET_ACCESS_KEY'
-                )]) {
-                    dir('infra/packer') {
-                        sh '''
-                            packer init aws-base.pkr.hcl
-                            packer build aws-base.pkr.hcl
-                            packer init roles.pkr.hcl
-                            for dir in ansible/roles/*/; do
-                                role=$(basename "$dir")
-                                [ "$role" != "common" ] && packer build -var="role=$role" roles.pkr.hcl
-                            done
-                        '''
-                    }
-                }
-            }
-        }
-
         stage('Terraform Deploy') {
             steps {
                 withCredentials([usernamePassword(
